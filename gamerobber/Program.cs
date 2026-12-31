@@ -8,7 +8,9 @@ namespace gamerobber
 {
     internal static class Program
     {
-        private static CameraDescriptor cameraDescriptor = new(10, Math.PI / 15);
+        private static CameraDescriptor thirdPersonCamera = new(10, Math.PI / 15);
+        private static CameraDescriptor topCamera = new(45, Math.PI / 2);
+        private static CameraDescriptor cameraDescriptor = thirdPersonCamera;
 
         private static IWindow window;
 
@@ -130,6 +132,9 @@ namespace gamerobber
                     break;
                 case Key.J:
                     cameraDescriptor.DecreaseZXAngle();
+                    break;
+                case Key.C:
+                    cameraDescriptor = cameraDescriptor == thirdPersonCamera ? topCamera : thirdPersonCamera;
                     break;
             }
         }
