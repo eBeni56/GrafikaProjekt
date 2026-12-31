@@ -2,6 +2,7 @@
 using Silk.NET.OpenGL;
 using Silk.NET.Windowing;
 using System.Numerics;
+using Silk.NET.Input;
 
 namespace gamerobber
 {
@@ -10,6 +11,8 @@ namespace gamerobber
         private static CameraDescriptor cameraDescriptor = new(10, Math.PI / 15);
 
         private static IWindow window;
+
+        private static IInputContext inputContext;
 
         private static GL Gl;
 
@@ -47,6 +50,12 @@ namespace gamerobber
         }
         private static void Window_Load()
         {
+            inputContext = window.CreateInput();
+            foreach (var keyboard in inputContext.Keyboards)
+            {
+                keyboard.KeyDown += Keyboard_KeyDown;
+            }
+
             Gl = window.CreateOpenGL();
 
             window.FramebufferResize += s =>
@@ -98,6 +107,31 @@ namespace gamerobber
             using (Stream shaderStream = typeof(Program).Assembly.GetManifestResourceStream("gamerobber.Shaders." + shaderFileName))
             using (StreamReader shaderReader = new StreamReader(shaderStream))
                 return shaderReader.ReadToEnd();
+        }
+
+        private static void Keyboard_KeyDown(IKeyboard keyboard, Key key, int arg3)
+        {
+            switch (key)
+            {
+                case Key.Left:
+                    cameraDescriptor.DecreaseZYAngle();
+                    break;
+                case Key.Right:
+                    cameraDescriptor.IncreaseZYAngle();
+                    break;
+                case Key.Down:
+                    cameraDescriptor.IncreaseDistance();
+                    break;
+                case Key.Up:
+                    cameraDescriptor.DecreaseDistance();
+                    break;
+                case Key.U:
+                    cameraDescriptor.IncreaseZXAngle();
+                    break;
+                case Key.J:
+                    cameraDescriptor.DecreaseZXAngle();
+                    break;
+            }
         }
 
         private static unsafe void Window_Render(double deltaTime)
