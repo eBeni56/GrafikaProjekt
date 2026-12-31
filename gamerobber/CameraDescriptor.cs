@@ -1,0 +1,80 @@
+﻿using Silk.NET.Maths;
+
+namespace gamerobber
+{
+    internal class CameraDescriptor
+    {
+        public double DistanceToOrigin { get; private set; }
+
+        public double AngleToZYPlane { get; private set; } = 0;
+
+        public double AngleToZXPlane { get; private set; }
+
+        const double DistanceScaleFactor = 1.1;
+
+        const double AngleChangeStepSize = Math.PI / 180 * 5;
+
+        public Vector3D<float> Target { get; set; }
+
+        public CameraDescriptor(double distanceToOrigin, double angleToZXPlane)
+        {
+            DistanceToOrigin = distanceToOrigin;
+            AngleToZXPlane = angleToZXPlane;
+        }
+
+        public Vector3D<float> Position
+        {
+            get
+            {
+                return Target + GetPointFromAngles(DistanceToOrigin, AngleToZYPlane, AngleToZXPlane);
+            }
+        }
+
+        public Vector3D<float> UpVector
+        {
+            get
+            {
+                return Vector3D.Normalize(GetPointFromAngles(DistanceToOrigin, AngleToZYPlane, AngleToZXPlane + Math.PI / 2));
+            }
+        }
+
+        public void IncreaseZXAngle()
+        {
+            AngleToZXPlane += AngleChangeStepSize;
+        }
+
+        public void DecreaseZXAngle()
+        {
+            AngleToZXPlane -= AngleChangeStepSize;
+        }
+
+        public void IncreaseZYAngle()
+        {
+            AngleToZYPlane += AngleChangeStepSize;
+        }
+
+        public void DecreaseZYAngle()
+        {
+            AngleToZYPlane -= AngleChangeStepSize;
+        }
+
+        public void IncreaseDistance()
+        {
+            DistanceToOrigin = DistanceToOrigin * DistanceScaleFactor;
+        }
+
+        public void DecreaseDistance()
+        {
+            DistanceToOrigin = DistanceToOrigin / DistanceScaleFactor;
+        }
+
+        public static Vector3D<float> GetPointFromAngles(double distanceToOrigin, double angleToMinZYPlane, double angleToMinZXPlane)
+        {
+            var x = distanceToOrigin * Math.Cos(angleToMinZXPlane) * Math.Sin(angleToMinZYPlane);
+            var z = distanceToOrigin * Math.Cos(angleToMinZXPlane) * Math.Cos(angleToMinZYPlane);
+            var y = distanceToOrigin * Math.Sin(angleToMinZXPlane);
+
+            return new Vector3D<float>((float)x, (float)y, (float)z);
+        }
+    }
+}
